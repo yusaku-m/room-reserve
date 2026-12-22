@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://*.api.powerplatform.com:443">
+<title>音楽練習室の空き枠</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<main>
+  <h1>音楽練習室の空き枠</h1>
+  <p id="mock" class="note" hidden>ダミーデータを表示しています。実際の空き状況ではありません。</p>
+  <fieldset id="kinds" hidden><legend>練習の区分</legend></fieldset>
+  <label id="band-field" hidden>バンド名 <select id="band"></select></label>
+  <p id="status" role="status">読み込み中…</p>
+  <button id="reload" type="button" hidden>再読み込み</button>
+  <div id="days"></div>
+</main>
+</body>
+</html>
