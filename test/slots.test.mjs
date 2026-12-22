@@ -57,6 +57,15 @@ test("ダミー応答から日ごとの枠を作る", () => {
   assert.deepEqual(days[1].slots.map((s) => s.state), ["open", "busy", "open", "busy", "open", "open"]);
 });
 
+test("同じバンドの練習は1日1枠まで", () => {
+  const data = parseData(respond(MOCK_TOKEN, NOW));
+  const states = (kind, band, day) => buildDays(kind, data, data.now, band).find((d) => d.date === day).slots.map((s) => s.state);
+  assert.deepEqual(states("band", "ダミーバンドA", "2027-01-11"), ["limit", "busy", "limit", "busy", "limit", "limit"]);
+  for (const band of ["", "ダミーバンドB"]) assert.equal(states("band", band, "2027-01-11")[0], "open"); // 未選択・別のバンド
+  assert.ok(!states("band", "ダミーバンドA", "2027-01-13").includes("limit")); // 別の日
+  assert.equal(states("solo", "ダミーバンドA", "2027-01-11")[0], "open"); // 個人練習には掛からない
+});
+
 test("無効な仮IDは拒否し、形の違う応答は例外にする", () => {
   assert.equal(respond("x".repeat(32)).ok, false);
   assert.throws(() => parseData({ ok: true }));

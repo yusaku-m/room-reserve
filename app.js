@@ -10,7 +10,7 @@ const el = (tag, props, ...children) => {
 
 const STATE = {
   open: ["○", "空き"], join: ["△", "参加可"], busy: ["×", "予約済み"],
-  early: ["–", "受付前"], past: ["–", "終了"], closed: ["–", "予約不可"],
+  limit: ["–", "1日1枠まで"], early: ["–", "受付前"], past: ["–", "終了"], closed: ["–", "予約不可"],
 };
 const ERROR = {
   no_token: "専用URLから開いてください。URLが途中で切れていないかも確認してください。",
@@ -34,9 +34,9 @@ function renderBands() {
 
 function render() {
   $("band-field").hidden = kind !== "band";
-  const days = buildDays(kind, data, data.now);
+  const days = buildDays(kind, data, data.now, $("band").value);
   $("status").textContent = days.length
-    ? `${KINDS[kind].days}日前から予約できます。`
+    ? `${KINDS[kind].days}日前から予約できます。${kind === "band" ? "同じバンドの練習は1日1枠までです。" : ""}`
     : "予約できる日がありません。";
   $("days").replaceChildren(...days.map(({ date, slots }) => {
     const title = new Date(`${date}T00:00:00Z`).toLocaleDateString("ja-JP",
@@ -82,6 +82,7 @@ for (const [key, { label }] of Object.entries(KINDS)) {
       onchange: () => { kind = key; if (data) render(); } }), label));
 }
 $("mock").hidden = !isMock;
+$("band").onchange = () => { if (data) render(); };
 $("reload").onclick = load;
 addEventListener("hashchange", load);
 load();

@@ -30,14 +30,18 @@ export function slotState(start, end, kind, { windows, events }, now) {
   return hits.length ? "join" : "open";
 }
 
+// 同じバンドの練習は1日1枠まで。band（選択中のバンド名）の予約がある日は、空き枠を limit にする。
 // 在室予定に含まれる枠が1つでもある日だけを、今日から41日後まで（41日後も、現在時刻より早い枠は予約できる）並べる。
-export function buildDays(kind, data, now) {
+export function buildDays(kind, data, now, band = "") {
   const days = [];
   for (let i = 0; i <= KINDS.band.days + 1; i++) {
     const date = jstDate(now + i * DAY);
-    const slots = SLOT_TIMES.map(([from, to]) => ({
-      from, to, state: slotState(at(date, from), at(date, to), kind, data, now),
-    }));
+    const limited = kind === "band" && band !== "" &&
+      data.events.some((e) => e.kind === "band" && e.band === band && jstDate(e.start) === date);
+    const slots = SLOT_TIMES.map(([from, to]) => {
+      const state = slotState(at(date, from), at(date, to), kind, data, now);
+      return { from, to, state: limited && state === "open" ? "limit" : state };
+    });
     if (slots.some((s) => s.state !== "closed")) days.push({ date, slots });
   }
   return days;
@@ -57,6 +61,7 @@ export function parseData(res) {
     now: time(res.now),
     bands: res.bands.map(String),
     windows: res.windows.map(range),
-    events: res.events.map((e) => ({ ...range(e), kind: e.kind })),
+    // band は、本人が所属するバンドの予約にだけ付く
+    events: res.events.map((e) => ({ ...range(e), kind: e.kind, band: e.band })),
   };
 }

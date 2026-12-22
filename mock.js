@@ -18,7 +18,7 @@ export function respond(token, now = Date.now()) {
       range(10, "08:30", "16:00"),
     ],
     events: [
-      { ...range(1, "10:30", "12:00"), kind: "band" },
+      { ...range(1, "10:30", "12:00"), kind: "band", band: "ダミーバンドA" },
       { ...range(1, "14:30", "16:00"), kind: "shared" },
       { ...range(3, "12:50", "14:20"), kind: "solo" },
       { ...range(10, "08:50", "10:20"), kind: "band" },
